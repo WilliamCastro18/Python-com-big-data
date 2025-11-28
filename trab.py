@@ -12,6 +12,17 @@ area_plantada = pd.read_csv('C:/William/python_big_data/Trabalho/planted_area.cs
 producao = pd.read_csv('C:/William/python_big_data/Trabalho/production.csv')
 rendimento = pd.read_csv('C:/William/python_big_data/Trabalho/yield.csv')
 
+municipios_escolhidos = ["Sorriso (MT)", "São Desidério (BA)", "Sapezal (MT)", "Campo Novo do Parecis (MT)", "Rio Verde (GO)", 
+                         "Diamantino (MT)", "Formosa do Rio Preto (BA)", "Nova Ubiratã (MT)", "Pouso Alegre (MG)"]
+
+def filtrar_mg(df):
+    return df[[c for c in df.columns if c in municipios_escolhidos or c in ["Grain", "Year"]]]
+
+rendimento = filtrar_mg(rendimento)
+producao = filtrar_mg(producao)
+area_plantada = filtrar_mg(area_plantada)
+area_colhida = filtrar_mg(area_colhida)
+
 # ==============================
 # Configuração da página
 # ==============================
