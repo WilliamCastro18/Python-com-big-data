@@ -7,21 +7,21 @@ import seaborn as sns
 # ==============================
 # Carregamento dos datasets
 # ==============================
-area_colhida = pd.read_csv('C:/William/python_big_data/Trabalho/harvested_area.csv')
-area_plantada = pd.read_csv('C:/William/python_big_data/Trabalho/planted_area.csv')
-producao = pd.read_csv('C:/William/python_big_data/Trabalho/production.csv')
-rendimento = pd.read_csv('C:/William/python_big_data/Trabalho/yield.csv')
+area_colhida = pd.read_csv('C:/William/Python-com-big-data/Trabalho/harvested_area.csv')
+area_plantada = pd.read_csv('C:/William/Python-com-big-data/Trabalho/planted_area.csv')
+producao = pd.read_csv('C:/William/Python-com-big-data/Trabalho/production.csv')
+rendimento = pd.read_csv('C:/William/Python-com-big-data/Trabalho/yield.csv')
 
 municipios_escolhidos = ["Sorriso (MT)", "São Desidério (BA)", "Sapezal (MT)", "Campo Novo do Parecis (MT)", "Rio Verde (GO)", 
                          "Diamantino (MT)", "Formosa do Rio Preto (BA)", "Nova Ubiratã (MT)", "Pouso Alegre (MG)"]
 
-def filtrar_mg(df):
+def filtrar_cidades(df):
     return df[[c for c in df.columns if c in municipios_escolhidos or c in ["Grain", "Year"]]]
 
-rendimento = filtrar_mg(rendimento)
-producao = filtrar_mg(producao)
-area_plantada = filtrar_mg(area_plantada)
-area_colhida = filtrar_mg(area_colhida)
+rendimento = filtrar_cidades(rendimento)
+producao = filtrar_cidades(producao)
+area_plantada = filtrar_cidades(area_plantada)
+area_colhida = filtrar_cidades(area_colhida)
 
 # ==============================
 # Configuração da página
@@ -40,12 +40,39 @@ grao_escolhido = st.sidebar.selectbox(
     options=rendimento["Grain"].unique()
 )
 
-tipo_grafico = st.sidebar.radio(
-    "Tipo de gráfico:",
-    ["Linha", "Barras"]
+conteudo_escolhido = st.sidebar.selectbox(
+    "Selecione o dado que irá aparecer no gráfico",
+    options=["Área plantada", "Área colhida", "Produção", "Rendimento", "Relação Colhida/Plantada", "Produtividade Total"]
 )
 
+mapa_colunas = {
+    "Área plantada": "PlantedArea",
+    "Área colhida": "HarvestedArea",
+    "Produção": "Production",
+    "Rendimento": "Yield",
+    "Relação Colhida/Plantada": "Dif_Colhida_Plantada",
+    "Produtividade Total": "Produtividade_Total"
+}
+
+coluna_escolhida = mapa_colunas[conteudo_escolhido]
+
+tipo_grafico = st.sidebar.radio(
+    "Tipo de gráfico:",
+    ["Linha", "Barras", "Pizza"]
+)
+
+if tipo_grafico != "Pizza":
+    municipio = st.sidebar.selectbox(
+    "Selecione um município",
+    options=municipios_escolhidos
+    )
+else:
+    municipio = None
+    st.sidebar.info("O gráfico de Pizza considera todos os municípios — seleção desativada.")
+
 mostrar_correlacao = st.sidebar.checkbox("Mostrar matriz de correlação")
+
+mostrar_dados_brutos = st.sidebar.checkbox("Mostrar dados brutos")
 
 # ==============================
 # Transformação dos datasets (long format)
@@ -84,6 +111,8 @@ mesclado["Dif_Colhida_Plantada"] = mesclado["HarvestedArea"] - mesclado["Planted
 # Preparação para gráfico
 # ==============================
 df_grao = mesclado[mesclado["Grain"] == grao_escolhido]
+df_grao_municipio = df_grao[df_grao["Municipality"] == municipio]
+resumo = df_grao_municipio[coluna_escolhida].describe()[["mean", "50%", "min", "max"]]
 
 # ==============================
 # Gráfico
@@ -93,15 +122,43 @@ st.subheader(f"📈 Evolução dos dados – {grao_escolhido}")
 fig, ax = plt.subplots(figsize=(8, 4))
 
 if tipo_grafico == "Linha":
-    ax.plot(df_grao["Year"], df_grao["Production"], marker="o")
-    ax.set_title(f"Evolução da Produção – {grao_escolhido}")
+    ax.plot(df_grao_municipio["Year"], df_grao_municipio[coluna_escolhida], marker="o")
+    ax.set_title(f"Evolução de {coluna_escolhida} – {grao_escolhido}")
+elif tipo_grafico == "Barras":
+    ax.bar(df_grao_municipio["Year"], df_grao_municipio[coluna_escolhida])
+    ax.set_title(f"{coluna_escolhida} por Ano – {grao_escolhido}")
 else:
-    ax.bar(df_grao["Year"], df_grao["Production"])
-    ax.set_title(f"Produção por Ano – {grao_escolhido}")
+    df_pizza = df_grao.groupby("Municipality")[coluna_escolhida].sum()
+    df_pizza = df_pizza[df_pizza > 0]
 
-ax.set_xlabel("Ano")
-ax.set_ylabel("Produção")
+    fig, ax = plt.subplots(figsize=(6, 6))
+    ax.pie(df_pizza.values, labels=df_pizza.index, autopct="%1.1f%%", startangle=90)
+    ax.set_title(f"Participação dos Municípios – {grao_escolhido} ({coluna_escolhida})")
+
 st.pyplot(fig)
+
+# ==============================
+# Resumo Estatístico
+# ==============================
+
+if tipo_grafico != "Pizza":
+    st.subheader("📊 Resumo Estatístico")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Média", f"{resumo['mean']:.2f}")
+    col2.metric("Mediana", f"{resumo['50%']:.2f}")
+    col3.metric("Mínimo", f"{resumo['min']:.2f}")
+    col4.metric("Máximo", f"{resumo['max']:.2f}")
+
+# ==============================
+# Dados Brutos
+# ==============================
+if mostrar_dados_brutos:
+    st.subheader("📄 Dados Brutos")
+
+    with st.expander("Mostrar dados brutos"):
+        st.dataframe(df_grao)
 
 # ==============================
 # Matriz de correlação
