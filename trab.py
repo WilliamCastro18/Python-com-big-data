@@ -8,10 +8,10 @@ import seaborn as sns
 # Carregamento dos datasets
 # ==============================
 # Mantive os seus caminhos originais conforme solicitado
-area_colhida = pd.read_csv('C:\\Users\\luiza\\OneDrive - Fundação de Ensino Superior do Vale do Sapucaí\\Área de Trabalho\\Trabalho_Luiz_Gustavo\\Python-com-big-data\\Trabalho\\harvested_area.csv')
-area_plantada = pd.read_csv('C:\\Users\\luiza\\OneDrive - Fundação de Ensino Superior do Vale do Sapucaí\\Área de Trabalho\\Trabalho_Luiz_Gustavo\\Python-com-big-data\\Trabalho\\planted_area.csv')
-producao = pd.read_csv('C:\\Users\\luiza\\OneDrive - Fundação de Ensino Superior do Vale do Sapucaí\\Área de Trabalho\\Trabalho_Luiz_Gustavo\\Python-com-big-data\\Trabalho\\production.csv')
-rendimento = pd.read_csv('C:\\Users\\luiza\\OneDrive - Fundação de Ensino Superior do Vale do Sapucaí\\Área de Trabalho\\Trabalho_Luiz_Gustavo\\Python-com-big-data\\Trabalho\\yield.csv')
+area_colhida = pd.read_csv('C:/Users/Isabelli/Documents/TRABALHOGUSTAVO/Python-com-big-data/Trabalho/harvested_area.csv')
+area_plantada = pd.read_csv('C:/Users/Isabelli/Documents/TRABALHOGUSTAVO/Python-com-big-data/Trabalho/planted_area.csv')
+producao = pd.read_csv('C:/Users/Isabelli/Documents/TRABALHOGUSTAVO/Python-com-big-data/Trabalho/production.csv')
+rendimento = pd.read_csv('C:/Users/Isabelli/Documents/TRABALHOGUSTAVO/Python-com-big-data/Trabalho/yield.csv')
 
 municipios_escolhidos = ["Sorriso (MT)", "São Desidério (BA)", "Sapezal (MT)", "Campo Novo do Parecis (MT)", "Rio Verde (GO)", 
                          "Diamantino (MT)", "Formosa do Rio Preto (BA)", "Nova Ubiratã (MT)", "Pouso Alegre (MG)"]
@@ -29,7 +29,18 @@ area_colhida = filtrar_cidades(area_colhida)
 # ==============================
 st.set_page_config(page_title="Análise dos dados agrícolas", page_icon="📊", layout="wide")
 st.title("Análise dos Dados Agrícolas")
-st.write("Dashboard interativo com unificação dos quatro datasets (produção, rendimento, área plantada e colhida).")
+st.write("Dashboard interativo com unificação dos quatro datasets (produção, rendimento, área plantada e colhida).\n" 
+"Com a função de ser uma análise exploratória dos dados com o objetivo de identificar tendências e insight da safra,"
+" facilitando a visualização dos dados com gráficos em linhas, barras, pizza e municípios.\n" 
+"A base de dados contém as informações sobre:\n"
+"- Área plantada\n" 
+"- Área colhida\n" 
+"- Produção\n" 
+"- Rendimento\n" 
+"- Relação colhida/plantada\n" 
+"- Produtividade total\n"
+"Todos esses dados sendo colhidos com base nos tipos de grãos, ano e município.\n"
+)
 
 # ==============================
 # Barra lateral
